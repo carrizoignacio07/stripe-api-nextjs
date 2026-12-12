@@ -34,7 +34,6 @@ export default async function Products() {
                 (price) => price.product === product.id && price.active,
               ) ??
               null;
-
             return (
               <ProductCard
                 key={product.id}
