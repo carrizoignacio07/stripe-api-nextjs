@@ -6,8 +6,7 @@ import { CartItem, CartState, StripeProduct } from "../types/index";
 
 type CartAction =
   | { type: "ADD_ITEM"; payload: StripeProduct }
-  | { type: "REMOVE_ITEM"; payload: string }
-  | { type: "UPDATE_QUANTITY"; payload: { id: string; quantity: number } }
+  | { type: "REMOVE_ITEM"; payload: { id: string; quantity: number } }
   | { type: "CLEAR_CART" };
 
 const initialState: CartState = {
@@ -41,18 +40,10 @@ function cartReducer(state: CartState, action: CartAction): CartState {
     case "REMOVE_ITEM":
       return {
         ...state,
-        items: state.items.filter(
-          (item: CartItem) => item.id !== action.payload,
-        ),
-      };
-
-    case "UPDATE_QUANTITY":
-      return {
-        ...state,
         items: state.items
           .map((item: CartItem) =>
             item.id === action.payload.id
-              ? { ...item, quantity: action.payload.quantity }
+              ? { ...item, quantity: item.quantity - action.payload.quantity }
               : item,
           )
           .filter((item: CartItem) => item.quantity > 0),
@@ -69,8 +60,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 interface CartContextType {
   items: CartItem[];
   addItem: (product: StripeProduct) => void;
-  removeItem: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
+  removeItem: (id: string, quantity: number) => void;
   clearCart: () => void;
 }
 
@@ -84,11 +74,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     addItem: (product) => dispatch({ type: "ADD_ITEM", payload: product }),
 
-    removeItem: (id) => dispatch({ type: "REMOVE_ITEM", payload: id }),
-
-    updateQuantity: (id, quantity) =>
+    removeItem: (id: string, quantity: number) =>
       dispatch({
-        type: "UPDATE_QUANTITY",
+        type: "REMOVE_ITEM",
         payload: { id, quantity },
       }),
 
