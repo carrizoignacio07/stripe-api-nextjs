@@ -35,7 +35,7 @@ export type ProductCardProps = {
   price: StripePrice | null;
 };
 
-export interface CartItem extends StripeProduct {
+export interface CartItem extends StripeProduct, StripePrice {
   quantity: number;
 }
 

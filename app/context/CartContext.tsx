@@ -2,10 +2,15 @@
 
 import { createContext, useContext, useReducer, ReactNode } from "react";
 
-import { CartItem, CartState, StripeProduct } from "../types/index";
+import {
+  CartItem,
+  CartState,
+  StripePrice,
+  StripeProduct,
+} from "../types/index";
 
 type CartAction =
-  | { type: "ADD_ITEM"; payload: StripeProduct }
+  | { type: "ADD_ITEM"; payload: CartItem }
   | { type: "REMOVE_ITEM"; payload: { id: string; quantity: number } }
   | { type: "CLEAR_CART" };
 
@@ -33,7 +38,13 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 
       return {
         ...state,
-        items: [...state.items, { ...action.payload, quantity: 1 }],
+        items: [
+          ...state.items,
+          {
+            ...action.payload,
+            quantity: 1,
+          },
+        ],
       };
     }
 
@@ -59,7 +70,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
 
 interface CartContextType {
   items: CartItem[];
-  addItem: (product: StripeProduct) => void;
+  addItem: (item: CartItem) => void;
   removeItem: (id: string, quantity: number) => void;
   clearCart: () => void;
 }
@@ -72,7 +83,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const value: CartContextType = {
     items: state.items,
 
-    addItem: (product) => dispatch({ type: "ADD_ITEM", payload: product }),
+    addItem: (item) => dispatch({ type: "ADD_ITEM", payload: item }),
 
     removeItem: (id: string, quantity: number) =>
       dispatch({

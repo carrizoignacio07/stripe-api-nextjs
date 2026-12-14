@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import type { ProductCardProps } from "../types/index";
+import type { CartItem, ProductCardProps } from "../types/index";
 import { ButtonGreen } from "./ButtonGreen";
 import { useCart } from "../context/CartContext";
 import formatPrice from "../lib/formatPrice";
@@ -10,6 +10,23 @@ import { productSlug } from "../lib/productSlug";
 export default function ProductCard({ product, price }: ProductCardProps) {
   const { addItem } = useCart();
   const formattedPrice = formatPrice(price);
+
+  if (!price) {
+    return null;
+  }
+
+  const item: CartItem = {
+    ...product,
+    ...price,
+    currency: price.currency,
+    product: price.product,
+    unit_amount: price.unit_amount,
+    unit_amount_decimal: price.unit_amount_decimal,
+    quantity: 1,
+  };
+  if (!product || !price) {
+    return null;
+  }
   return (
     <article className="rounded-lg border border-gray-300 p-4 shadow-md">
       <Link href={`/products/${productSlug(product.name)}`} className="block">
@@ -36,7 +53,7 @@ export default function ProductCard({ product, price }: ProductCardProps) {
           {formattedPrice ?? "Precio no disponible"}
         </p>
       </Link>
-      <ButtonGreen onClick={() => addItem(product)}>Add to Cart</ButtonGreen>
+      <ButtonGreen onClick={() => addItem(item)}>Add to Cart</ButtonGreen>
     </article>
   );
 }
