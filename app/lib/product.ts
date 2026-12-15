@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 
 const API_URL = "https://dummyjson.com";
+const PRODUCTS_PER_PAGE = 12;
 
 export type ProductReview = {
   rating: number;

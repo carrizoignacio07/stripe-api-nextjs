@@ -1,12 +1,20 @@
-import type { ProductCardProps } from "../types/index";
-export default function formatPrice(price: ProductCardProps["price"]) {
-  if (!price) {
+export default function formatPrice(data: {
+  currency: string;
+  unit_amount: number | null;
+  unit_amount_decimal: string | null;
+} | null) {
+  if (!data) {
     return null;
   }
 
-  const amount = price.unit_amount_decimal ?? price.unit_amount;
-  amount?.toString();
+  const amount = data.unit_amount ?? data.unit_amount_decimal;
   if (amount === null) return null;
-  const result = `$${amount.slice(0, -2)}.00`;
-  return result;
+  
+  const amountNum = Number(amount);
+  if (isNaN(amountNum)) return null;
+  
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: data.currency,
+  }).format(amountNum / 100);
 }
